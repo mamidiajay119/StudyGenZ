@@ -1,13 +1,201 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { studyModuleRequestSchema } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.get("/api/module/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const module = await storage.getStudyModule(id);
+      
+      if (!module) {
+        return res.status(404).json({ 
+          success: false, 
+          error: "Module not found" 
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: module,
+      });
+    } catch (error: any) {
+      console.error("Fetch error:", error);
+      res.status(400).json({ 
+        success: false, 
+        error: error.message || "Failed to fetch module" 
+      });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post("/api/generate", async (req, res) => {
+    try {
+      const validatedData = studyModuleRequestSchema.parse(req.body);
+      
+      const { grade, subject, topic, curriculum, generationType } = validatedData;
+      
+      const curriculumText = curriculum ? ` following ${curriculum.toUpperCase()} curriculum` : "";
+      
+      let systemPrompt = "";
+      let userPrompt = "";
+      
+      if (generationType === "study") {
+        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive, engaging study materials${curriculumText}.`;
+        
+        userPrompt = `Create a complete study module for Grade ${grade} ${subject} on the topic "${topic}". 
+
+Generate the following 6 sections in JSON format:
+
+1. topicOverview: A 2-paragraph engaging introduction that explains what the topic is about and why it matters to students.
+
+2. studyMaterial: An object with:
+   - mainIdea: A 2-sentence summary of the core concept
+   - detailedExplanation: 3-4 paragraphs with in-depth explanation
+   - realWorldExample: A relatable example from daily life
+   - visualDescription: Text describing a diagram/visual that would help understand the concept
+
+3. keyTerms: An array of 4-6 key terms, each with:
+   - term: The technical term
+   - definition: Clear, student-friendly definition
+   - example: Concrete example
+
+4. funLearning: An object with:
+   - mnemonic: A memorable acronym or phrase to remember key points
+   - funFact: An interesting, surprising fact related to the topic
+   - analogy: A simple analogy comparing the concept to something familiar
+
+5. quickRecap: An array of 5-7 bullet points summarizing key takeaways
+
+6. learningPath: An object with:
+   - prerequisite: What students should know before this topic
+   - nextTopic: What topic naturally follows this one
+   - connections: How this topic connects to other subjects
+
+Return ONLY valid JSON with these exact 6 keys.`;
+      } else if (generationType === "practice") {
+        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive practice questions${curriculumText}.`;
+        
+        userPrompt = `Create a comprehensive practice question set for Grade ${grade} ${subject} on the topic "${topic}".
+
+Generate practice questions in JSON format with a practiceQuestions object containing:
+   - recall: Array of 15-20 basic recall questions (multiple choice and short answer)
+   - understanding: Array of 15-20 conceptual questions requiring explanation
+   - application: Array of 15-20 problem-solving questions
+   - analysis: Array of 10-15 analytical thinking questions
+   - evaluation: Array of 10-15 critical evaluation questions
+   - creation: Array of 5-10 creative/project-based questions
+
+Each question should have:
+   - question: The question text
+   - type: "mcq", "short", "long", or "practical"
+   - difficulty: "easy", "medium", or "hard"
+   - marks: Point value (1-5)
+   - For MCQs: options (array of 4 choices) and correctAnswer (the correct option text)
+
+Return ONLY valid JSON with a practiceQuestions object containing the arrays above.`;
+      } else {
+        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive study materials with extensive practice questions${curriculumText}.`;
+        
+        userPrompt = `Create a complete learning module for Grade ${grade} ${subject} on the topic "${topic}". 
+
+Generate the following 7 sections in JSON format:
+
+1. topicOverview: A 2-paragraph engaging introduction that explains what the topic is about and why it matters to students.
+
+2. studyMaterial: An object with:
+   - mainIdea: A 2-sentence summary of the core concept
+   - detailedExplanation: 3-4 paragraphs with in-depth explanation
+   - realWorldExample: A relatable example from daily life
+   - visualDescription: Text describing a diagram/visual that would help understand the concept
+
+3. keyTerms: An array of 4-6 key terms, each with:
+   - term: The technical term
+   - definition: Clear, student-friendly definition
+   - example: Concrete example
+
+4. funLearning: An object with:
+   - mnemonic: A memorable acronym or phrase to remember key points
+   - funFact: An interesting, surprising fact related to the topic
+   - analogy: A simple analogy comparing the concept to something familiar
+
+5. quickRecap: An array of 5-7 bullet points summarizing key takeaways
+
+6. learningPath: An object with:
+   - prerequisite: What students should know before this topic
+   - nextTopic: What topic naturally follows this one
+   - connections: How this topic connects to other subjects
+
+7. practiceQuestions: An object with:
+   - recall: Array of 15-20 basic recall questions (multiple choice and short answer)
+   - understanding: Array of 15-20 conceptual questions requiring explanation
+   - application: Array of 15-20 problem-solving questions
+   - analysis: Array of 10-15 analytical thinking questions
+   - evaluation: Array of 10-15 critical evaluation questions
+   - creation: Array of 5-10 creative/project-based questions
+
+Each question in practiceQuestions should have:
+   - question: The question text
+   - type: "mcq", "short", "long", or "practical"
+   - difficulty: "easy", "medium", or "hard"
+   - marks: Point value (1-5)
+   - For MCQs: options (array of 4 choices) and correctAnswer (the correct option text)
+
+Return ONLY valid JSON with these exact 7 keys.`;
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      });
+
+      const content = completion.choices[0].message.content;
+      if (!content) {
+        throw new Error("No content generated");
+      }
+
+      const generatedContent = JSON.parse(content);
+      
+      if ((generationType === "practice" || generationType === "both") && !generatedContent.practiceQuestions) {
+        throw new Error("Practice questions were not generated properly");
+      }
+      
+      if ((generationType === "study" || generationType === "both") && !generatedContent.topicOverview) {
+        throw new Error("Study material was not generated properly");
+      }
+      
+      const savedModule = await storage.createStudyModule({
+        grade: validatedData.grade,
+        subject: validatedData.subject,
+        topic: validatedData.topic,
+        curriculum: validatedData.curriculum,
+        generationType: validatedData.generationType,
+        content: generatedContent,
+      });
+      
+      res.json({
+        success: true,
+        data: savedModule,
+      });
+      
+    } catch (error: any) {
+      console.error("Generation error:", error);
+      res.status(400).json({ 
+        success: false, 
+        error: error.message || "Failed to generate content" 
+      });
+    }
+  });
 
   const httpServer = createServer(app);
 
