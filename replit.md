@@ -1,8 +1,18 @@
-# StudyGen - Educational Content Generator
+# StudyGenZ - Educational Content Generator
 
 ## Overview
 
-StudyGen is an AI-powered educational content generation platform that creates comprehensive study modules and practice questions for students in grades 7-10. The application supports multiple curricula (CBSE, ICSE, IGCSE, IB, US Common Core) and covers Science, Math, and Social Studies subjects. Users input their grade, subject, and topic to generate detailed learning materials including study content, key terms, practice questions, and MCQs.
+StudyGenZ is an AI-powered educational content generation platform that creates comprehensive study modules and practice questions for students in grades 7-10. The application supports multiple curricula (CBSE, ICSE, IGCSE, IB, US Common Core) and covers Science, Math, and Social Studies subjects. Users input their grade, subject, and topic to generate detailed learning materials including study content, key terms, practice questions, and MCQs.
+
+## Recent Changes (November 11, 2025)
+
+- **Logo Update**: Replaced StudyGen branding with StudyGenZ logos
+  - Theme-aware logo switching: Black logo for light mode, white logo for dark mode
+  - Implemented in Header (auto-switches with theme) and Footer (white logo on black background)
+- **Loading Experience**: Implemented MorphingSquare animated loader on Results page
+  - Morphing square animation (square → circle → square with rotation)
+  - Displays "Generating Content ...." message during content generation
+  - Located at `client/src/components/ui/morphing-square.tsx`
 
 ## User Preferences
 

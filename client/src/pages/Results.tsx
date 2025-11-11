@@ -13,7 +13,6 @@ import {
   Zap,
   Star,
   Download,
-  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -21,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
+import { MorphingSquare } from "@/components/ui/morphing-square";
 
 export default function Results() {
   const [, setLocation] = useLocation();
@@ -33,11 +33,11 @@ export default function Results() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-lg text-muted-foreground">Generating your content...</p>
-        </div>
+      <div className="min-h-screen flex items-center justify-center" data-testid="loading-state">
+        <MorphingSquare 
+          message="Generating Content …." 
+          messagePlacement="bottom"
+        />
       </div>
     );
   }
