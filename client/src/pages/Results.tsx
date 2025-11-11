@@ -96,7 +96,7 @@ export default function Results() {
   if (generateMutation.isPending || isLoading || (isGenerating && !moduleId)) {
     const displayData = generationData || {};
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-12">
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
         {generationData && (
           <div className="bg-card border-b sticky top-16 z-40 backdrop-blur-sm bg-card/95">
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl py-4">
@@ -113,7 +113,7 @@ export default function Results() {
             </div>
           </div>
         )}
-        <div className="flex items-center justify-center" style={{ minHeight: generationData ? 'calc(100vh - 200px)' : '100vh' }} data-testid="loading-state">
+        <div className="flex items-center justify-center min-h-[calc(100vh-180px)]" data-testid="loading-state">
           <MorphingSquare 
             message="Generating Content …." 
             messagePlacement="bottom"
