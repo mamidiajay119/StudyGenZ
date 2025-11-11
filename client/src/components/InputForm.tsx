@@ -214,16 +214,18 @@ export function InputForm({ onSubmit, isLoading = false }: InputFormProps) {
           )}
         />
 
-        <Button
-          type="submit"
-          className="w-full sm:w-auto min-w-48"
-          size="lg"
-          disabled={isLoading}
-          data-testid="button-generate"
-        >
-          <Sparkles className="h-4 w-4 mr-2" />
-          {isLoading ? "Generating..." : "Generate Content"}
-        </Button>
+        <div className="flex justify-center">
+          <Button
+            type="submit"
+            className="w-full sm:w-auto min-w-56"
+            size="lg"
+            disabled={isLoading}
+            data-testid="button-generate"
+          >
+            <Sparkles className="h-4 w-4 mr-2" />
+            {isLoading ? "Creating Your Module..." : "Create My Study Module"}
+          </Button>
+        </div>
       </form>
     </Form>
   );
