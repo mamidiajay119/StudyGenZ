@@ -1,5 +1,5 @@
 import { BookOpen } from "lucide-react";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeSwitcher } from "./ui/theme-switcher";
 import { Link } from "wouter";
 
 export function Header() {
@@ -13,7 +13,7 @@ export function Header() {
               <span className="font-serif text-xl font-bold">StudyGen</span>
             </div>
           </Link>
-          <ThemeToggle />
+          <ThemeSwitcher />
         </div>
       </div>
     </header>
