@@ -174,13 +174,24 @@ Return ONLY valid JSON with these exact 7 keys.`;
         throw new Error("Study material was not generated properly");
       }
       
+      let filteredContent = generatedContent;
+      
+      if (generationType === "study") {
+        const { practiceQuestions, ...studyContent } = generatedContent;
+        filteredContent = studyContent;
+      } else if (generationType === "practice") {
+        filteredContent = {
+          practiceQuestions: generatedContent.practiceQuestions
+        };
+      }
+      
       const savedModule = await storage.createStudyModule({
         grade: validatedData.grade,
         subject: validatedData.subject,
         topic: validatedData.topic,
         curriculum: validatedData.curriculum,
         generationType: validatedData.generationType,
-        content: generatedContent,
+        content: filteredContent,
       });
       
       res.json({

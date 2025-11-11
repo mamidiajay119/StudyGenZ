@@ -1,7 +1,6 @@
 import { SectionCard } from "@/components/SectionCard";
 import { MCQQuestion } from "@/components/MCQQuestion";
 import { QuestionCard } from "@/components/QuestionCard";
-import { SummaryCard } from "@/components/SummaryCard";
 import { KeyTermsTable } from "@/components/KeyTermsTable";
 import {
   BookOpen,
@@ -373,7 +372,12 @@ export default function Results() {
           <SectionCard title="Quick Recap" icon={CheckCircle2} defaultOpen={true}>
             <div className="grid gap-3 sm:grid-cols-2">
               {content.quickRecap.map((item: string, idx: number) => (
-                <SummaryCard key={idx} content={item} />
+                <Card key={idx} className="p-4">
+                  <div className="flex items-start gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                    <p className="text-sm leading-relaxed">{item}</p>
+                  </div>
+                </Card>
               ))}
             </div>
           </SectionCard>
