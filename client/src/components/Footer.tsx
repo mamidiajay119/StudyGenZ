@@ -1,5 +1,6 @@
 import { Link } from "wouter";
-import { BookOpen, Mail, Github, Twitter } from "lucide-react";
+import { Mail, Github, Twitter } from "lucide-react";
+import logoDark from "@assets/studygenz-logo-black_1762880515990.png";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -9,9 +10,13 @@ export function Footer() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <BookOpen className="h-6 w-6 text-primary" />
-              <span className="font-serif text-xl font-bold">StudyGen</span>
+            <div className="mb-4">
+              <img 
+                src={logoDark}
+                alt="StudyGenZ" 
+                className="h-8 w-auto"
+                data-testid="img-footer-logo"
+              />
             </div>
             <p className="text-sm text-white/70 leading-relaxed">
               Comprehensive study modules and practice questions for students in grades 7-10.
@@ -94,7 +99,7 @@ export function Footer() {
 
         <div className="mt-12 pt-8 border-t border-white/10">
           <p className="text-sm text-white/60 text-center">
-            © {currentYear} StudyGen. All rights reserved. Empowering students to excel in their studies.
+            © {currentYear} StudyGenZ. All rights reserved. Empowering students to excel in their studies.
           </p>
         </div>
       </div>

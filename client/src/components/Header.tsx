@@ -1,4 +1,4 @@
-import { BookOpen, LogOut, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import { ThemeSwitcher } from "./ui/theme-switcher";
 import { Button } from "./ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
@@ -6,10 +6,14 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "next-themes";
+import logoLight from "@assets/studygenz-logo-white_1762880515991.png";
+import logoDark from "@assets/studygenz-logo-black_1762880515990.png";
 
 export function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
+  const { theme } = useTheme();
 
   const handleLogout = async () => {
     try {
@@ -33,9 +37,13 @@ export function Header() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" data-testid="link-home">
-            <div className="flex items-center gap-2 hover-elevate rounded-md px-3 py-2 -ml-3 cursor-pointer">
-              <BookOpen className="h-6 w-6 text-primary" />
-              <span className="font-serif text-xl font-bold">StudyGen</span>
+            <div className="hover-elevate rounded-md px-3 py-2 -ml-3 cursor-pointer">
+              <img 
+                src={theme === 'dark' ? logoDark : logoLight}
+                alt="StudyGenZ" 
+                className="h-8 w-auto"
+                data-testid="img-logo"
+              />
             </div>
           </Link>
 
