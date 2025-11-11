@@ -14,6 +14,7 @@ export interface IStorage {
   // User operations for Replit Auth
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserProfile(id: string, profile: Partial<User>): Promise<void>;
   
   // Study module operations
   createStudyModule(module: InsertStudyModule): Promise<StudyModule>;
@@ -40,6 +41,16 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async updateUserProfile(id: string, profile: Partial<User>): Promise<void> {
+    await db
+      .update(users)
+      .set({
+        ...profile,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
   }
 
   async createStudyModule(insertModule: InsertStudyModule): Promise<StudyModule> {

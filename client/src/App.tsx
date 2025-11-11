@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ProfileCompletionHandler } from "@/components/ProfileCompletionHandler";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
@@ -19,16 +20,19 @@ import About from "@/pages/About";
 import NotFound from "@/pages/not-found";
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return null;
   }
 
+  // Block authenticated routes if profile is not completed
+  const profileComplete = !isAuthenticated || (user && user.profileCompleted);
+
   return (
     <Switch>
-      <Route path="/">{isAuthenticated ? <Home /> : <Landing />}</Route>
-      <Route path="/results/:id">{isAuthenticated ? <Results /> : <NotFound />}</Route>
+      <Route path="/">{isAuthenticated ? (profileComplete ? <Home /> : null) : <Landing />}</Route>
+      <Route path="/results/:id">{isAuthenticated && profileComplete ? <Results /> : <NotFound />}</Route>
       <Route path="/contact" component={Contact} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
@@ -51,6 +55,7 @@ function App() {
             </main>
             <Footer />
           </div>
+          <ProfileCompletionHandler />
           <Toaster />
         </TooltipProvider>
       </ThemeProvider>

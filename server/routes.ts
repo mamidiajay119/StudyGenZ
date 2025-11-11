@@ -1,13 +1,38 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { studyModuleRequestSchema } from "@shared/schema";
+import { studyModuleRequestSchema, profileCompletionSchema } from "@shared/schema";
 import OpenAI from "openai";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import type { Request, Response, NextFunction } from "express";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
+
+// Middleware to ensure profile is completed before accessing protected routes
+async function requireProfileComplete(req: any, res: Response, next: NextFunction) {
+  try {
+    const userId = req.user.claims.sub;
+    const user = await storage.getUser(userId);
+    
+    if (!user || !user.profileCompleted) {
+      return res.status(403).json({
+        success: false,
+        error: "Profile incomplete",
+        message: "Please complete your profile before accessing this feature"
+      });
+    }
+    
+    next();
+  } catch (error) {
+    console.error("Error checking profile completion:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to verify profile status"
+    });
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication middleware
@@ -38,6 +63,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           firstName: user.firstName,
           lastName: user.lastName,
           profilePictureUrl: user.profileImageUrl,
+          grade: user.grade,
+          defaultCurriculum: user.defaultCurriculum,
+          profileCompleted: user.profileCompleted || false,
         }
       });
     } catch (error) {
@@ -45,6 +73,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false,
         message: "Failed to fetch user" 
+      });
+    }
+  });
+
+  // Profile completion endpoint
+  app.post('/api/auth/complete-profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Validate request body with Zod schema
+      const validatedData = profileCompletionSchema.parse(req.body);
+
+      await storage.updateUserProfile(userId, {
+        grade: validatedData.grade,
+        defaultCurriculum: validatedData.defaultCurriculum || null,
+        profileCompleted: true,
+      });
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Error completing profile:", error);
+      
+      // Return validation errors from Zod
+      if (error.name === 'ZodError') {
+        return res.status(400).json({
+          success: false,
+          error: "Validation failed",
+          details: error.errors
+        });
+      }
+      
+      res.status(500).json({ 
+        success: false,
+        error: "Failed to complete profile" 
       });
     }
   });
@@ -72,7 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  app.get("/api/module/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/module/:id", isAuthenticated, requireProfileComplete, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const { id } = req.params;
@@ -106,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/generate", isAuthenticated, async (req: any, res) => {
+  app.post("/api/generate", isAuthenticated, requireProfileComplete, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const validatedData = studyModuleRequestSchema.parse(req.body);

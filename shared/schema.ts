@@ -21,6 +21,9 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  grade: varchar("grade"),
+  defaultCurriculum: varchar("default_curriculum"),
+  profileCompleted: boolean("profile_completed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -59,6 +62,14 @@ export const studyModuleRequestSchema = z.object({
 });
 
 export type StudyModuleRequest = z.infer<typeof studyModuleRequestSchema>;
+
+// Profile Completion Schema
+export const profileCompletionSchema = z.object({
+  grade: z.string().min(1, "Grade is required"),
+  defaultCurriculum: z.string().optional(),
+});
+
+export type ProfileCompletion = z.infer<typeof profileCompletionSchema>;
 
 // Question Sets table - Links to study modules for practice questions
 export const questionSets = pgTable("question_sets", {
