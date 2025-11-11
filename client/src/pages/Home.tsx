@@ -1,8 +1,6 @@
 import { InputForm } from "@/components/InputForm";
 import { useLocation } from "wouter";
 import { BookOpen, Target, Award } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect } from "react";
@@ -13,25 +11,10 @@ export default function Home() {
   const { toast } = useToast();
   const { user, isAuthenticated } = useAuth();
 
-  const generateMutation = useMutation({
-    mutationFn: async (values: any) => {
-      const response = await apiRequest("POST", "/api/generate", values);
-      return response.json();
-    },
-    onSuccess: (data) => {
-      setLocation(`/results/${data.data.id}`);
-    },
-    onError: (error: any) => {
-      toast({
-        variant: "destructive",
-        title: "Generation Failed",
-        description: error.message || "Failed to generate content. Please try again.",
-      });
-    },
-  });
-
   const handleSubmit = (values: any) => {
-    generateMutation.mutate(values);
+    // Store the form data in sessionStorage and navigate immediately
+    sessionStorage.setItem('generationData', JSON.stringify(values));
+    setLocation(`/results/generating`);
   };
 
   // Check for pending generation data after login
@@ -43,12 +26,13 @@ export default function Home() {
           const formData = JSON.parse(pendingData);
           // Clear the pending data immediately
           localStorage.removeItem('pendingGeneration');
-          // Auto-submit the form
+          // Store in sessionStorage and navigate
           toast({
             title: "Generating Your Study Module",
             description: "Please wait while we create your personalized content...",
           });
-          generateMutation.mutate(formData);
+          sessionStorage.setItem('generationData', JSON.stringify(formData));
+          setLocation(`/results/generating`);
         } catch (error) {
           console.error("Failed to parse pending generation data:", error);
           localStorage.removeItem('pendingGeneration');
@@ -86,7 +70,7 @@ export default function Home() {
             <p className="text-muted-foreground text-center mb-8">
               Enter your topic details to generate a complete study module with practice questions
             </p>
-            <InputForm onSubmit={handleSubmit} isLoading={generateMutation.isPending} />
+            <InputForm onSubmit={handleSubmit} isLoading={false} />
           </div>
         </div>
 

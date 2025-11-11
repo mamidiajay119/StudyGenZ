@@ -9,10 +9,14 @@ StudyGenZ is an AI-powered educational content generation platform that creates 
 - **Logo Update**: Replaced StudyGen branding with StudyGenZ logos
   - Theme-aware logo switching: Black logo for light mode, white logo for dark mode
   - Implemented in Header (auto-switches with theme) and Footer (white logo on black background)
-- **Loading Experience**: Implemented MorphingSquare animated loader on Results page
-  - Morphing square animation (square → circle → square with rotation)
-  - Displays "Generating Content ...." message during content generation
-  - Located at `client/src/components/ui/morphing-square.tsx`
+- **Loading Experience**: Improved UX with instant navigation and animated loader
+  - Users are immediately redirected to Results page upon form submission
+  - Results page header displays topic metadata (grade, subject, curriculum, topic) while content generates
+  - MorphingSquare animated loader shows "Generating Content ...." message
+  - Content generation happens on Results page (18-22 seconds)
+  - URL updates from `/results/generating` to `/results/{id}` once complete
+  - Form data temporarily stored in sessionStorage during generation
+  - Component: `client/src/components/ui/morphing-square.tsx`
 
 ## User Preferences
 

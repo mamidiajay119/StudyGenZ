@@ -18,26 +18,107 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { useLocation, useRoute } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { MorphingSquare } from "@/components/ui/morphing-square";
+import { useState, useEffect } from "react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Results() {
   const [, setLocation] = useLocation();
   const [, params] = useRoute("/results/:id");
+  const { toast } = useToast();
+  const [generationData, setGenerationData] = useState<any>(null);
   
-  const { data, isLoading, error} = useQuery<any>({
-    queryKey: [`/api/module/${params?.id}`],
-    enabled: !!params?.id,
+  // Check if we're in generation mode
+  const isGenerating = params?.id === "generating";
+  
+  // Initialize moduleId: null if generating, otherwise use the param
+  const [moduleId, setModuleId] = useState<string | null>(
+    isGenerating ? null : (params?.id || null)
+  );
+
+  // Get generation data from sessionStorage on mount
+  useEffect(() => {
+    if (isGenerating) {
+      const data = sessionStorage.getItem('generationData');
+      if (data) {
+        try {
+          setGenerationData(JSON.parse(data));
+        } catch (error) {
+          console.error("Failed to parse generation data:", error);
+          setLocation("/");
+        }
+      } else {
+        // No generation data, redirect home
+        setLocation("/");
+      }
+    }
+  }, [isGenerating, setLocation]);
+
+  // Mutation for generating content
+  const generateMutation = useMutation({
+    mutationFn: async (values: any) => {
+      const response = await apiRequest("POST", "/api/generate", values);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      // Clear sessionStorage
+      sessionStorage.removeItem('generationData');
+      // Update the module ID and URL
+      setModuleId(data.data.id);
+      window.history.replaceState({}, '', `/results/${data.data.id}`);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: error.message || "Failed to generate content. Please try again.",
+      });
+      setLocation("/");
+    },
   });
 
-  if (isLoading) {
+  // Trigger generation when we have generation data
+  useEffect(() => {
+    if (generationData && !generateMutation.isPending && !moduleId && isGenerating) {
+      generateMutation.mutate(generationData);
+    }
+  }, [generationData, moduleId, generateMutation.isPending, isGenerating]);
+  
+  const { data, isLoading, error} = useQuery<any>({
+    queryKey: [`/api/module/${moduleId}`],
+    enabled: !!moduleId && moduleId !== "generating",
+  });
+
+  // Show loader during generation or initial load
+  if (generateMutation.isPending || isLoading || (isGenerating && !moduleId)) {
+    const displayData = generationData || {};
     return (
-      <div className="min-h-screen flex items-center justify-center" data-testid="loading-state">
-        <MorphingSquare 
-          message="Generating Content …." 
-          messagePlacement="bottom"
-        />
+      <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-12">
+        {generationData && (
+          <div className="bg-card border-b sticky top-16 z-40 backdrop-blur-sm bg-card/95">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl py-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Badge variant="outline" className="text-xs">Grade {displayData.grade}</Badge>
+                    <Badge variant="outline" className="text-xs capitalize">{displayData.subject}</Badge>
+                    {displayData.curriculum && <Badge variant="outline" className="text-xs uppercase">{displayData.curriculum}</Badge>}
+                  </div>
+                  <h1 className="font-serif text-2xl sm:text-3xl font-bold">{displayData.topic}</h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        <div className="flex items-center justify-center" style={{ minHeight: generationData ? 'calc(100vh - 200px)' : '100vh' }} data-testid="loading-state">
+          <MorphingSquare 
+            message="Generating Content …." 
+            messagePlacement="bottom"
+          />
+        </div>
       </div>
     );
   }
