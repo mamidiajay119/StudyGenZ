@@ -1,14 +1,18 @@
 import { InputForm } from "@/components/InputForm";
 import { useLocation } from "wouter";
-import { Sparkles, BookOpen, Target, Award } from "lucide-react";
+import { Sparkles, BookOpen, Target, Award, LogOut } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import heroImage from '@assets/generated_images/Educational_hero_students_studying_a336b640.png';
 
 export default function Home() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const generateMutation = useMutation({
     mutationFn: async (values: any) => {
@@ -31,8 +35,58 @@ export default function Home() {
     generateMutation.mutate(values);
   };
 
+  const handleLogout = async () => {
+    try {
+      await apiRequest("POST", "/api/auth/logout", {});
+      window.location.href = "/";
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Logout Failed",
+        description: "Please try again.",
+      });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+      <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-6 w-6 text-primary" data-testid="icon-logo" />
+              <span className="font-serif text-xl font-semibold" data-testid="text-app-name">
+                StudyGen
+              </span>
+            </div>
+            
+            {user && (
+              <div className="flex items-center gap-4">
+                <div className="hidden sm:flex items-center gap-3">
+                  <Avatar className="h-8 w-8" data-testid="avatar-user">
+                    <AvatarImage src={user.profilePictureUrl || undefined} alt={user.name || "User"} />
+                    <AvatarFallback>{user.name?.charAt(0) || user.email?.charAt(0) || "U"}</AvatarFallback>
+                  </Avatar>
+                  <div className="text-sm">
+                    <div className="font-medium" data-testid="text-user-name">{user.name || "Student"}</div>
+                    <div className="text-muted-foreground text-xs" data-testid="text-user-email">{user.email}</div>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLogout}
+                  data-testid="button-logout"
+                  className="gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
       <div
         className="relative h-[50vh] sm:h-[60vh] bg-cover bg-center overflow-hidden"
         style={{

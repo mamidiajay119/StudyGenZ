@@ -26,9 +26,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      // Normalize user data for frontend compatibility
       res.json({
         success: true,
-        data: user
+        data: {
+          id: user.id,
+          email: user.email,
+          name: user.firstName && user.lastName 
+            ? `${user.firstName} ${user.lastName}`.trim()
+            : user.firstName || user.lastName || user.email?.split('@')[0] || 'Student',
+          firstName: user.firstName,
+          lastName: user.lastName,
+          profilePictureUrl: user.profileImageUrl,
+        }
       });
     } catch (error) {
       console.error("Error fetching user:", error);
@@ -39,8 +49,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/module/:id", async (req, res) => {
+  // Logout endpoint
+  app.post('/api/auth/logout', isAuthenticated, async (req: any, res) => {
+    req.logout((err: any) => {
+      if (err) {
+        console.error("Logout error:", err);
+        return res.status(500).json({ 
+          success: false,
+          error: "Failed to logout" 
+        });
+      }
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error("Session destroy error:", err);
+          return res.status(500).json({ 
+            success: false,
+            error: "Failed to clear session" 
+          });
+        }
+        res.json({ success: true });
+      });
+    });
+  });
+
+  app.get("/api/module/:id", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const { id } = req.params;
       const module = await storage.getStudyModule(id);
       
@@ -48,6 +82,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ 
           success: false, 
           error: "Module not found" 
+        });
+      }
+      
+      // Security: Only allow users to access their own modules
+      if (module.userId && module.userId !== userId) {
+        return res.status(403).json({ 
+          success: false, 
+          error: "Access denied" 
         });
       }
       
