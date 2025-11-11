@@ -1,14 +1,34 @@
 import { InputForm } from "@/components/InputForm";
 import { useLocation } from "wouter";
 import { Sparkles, BookOpen, Target, Award } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import heroImage from '@assets/generated_images/Educational_hero_students_studying_a336b640.png';
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+
+  const generateMutation = useMutation({
+    mutationFn: async (values: any) => {
+      const response = await apiRequest("POST", "/api/generate", values);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setLocation(`/results/${data.data.id}`);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description: error.message || "Failed to generate content. Please try again.",
+      });
+    },
+  });
 
   const handleSubmit = (values: any) => {
-    console.log("Form submitted:", values);
-    setLocation("/results");
+    generateMutation.mutate(values);
   };
 
   return (
@@ -40,7 +60,7 @@ export default function Home() {
             <p className="text-muted-foreground text-center mb-8">
               Enter your topic details to generate a complete study module with practice questions
             </p>
-            <InputForm onSubmit={handleSubmit} />
+            <InputForm onSubmit={handleSubmit} isLoading={generateMutation.isPending} />
           </div>
         </div>
 

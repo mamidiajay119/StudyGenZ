@@ -14,37 +14,66 @@ import {
   Zap,
   Star,
   Download,
+  Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { useLocation } from "wouter";
+import { useLocation, useRoute } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
 
 export default function Results() {
   const [, setLocation] = useLocation();
+  const [, params] = useRoute("/results/:id");
+  
+  const { data, isLoading, error} = useQuery<any>({
+    queryKey: [`/api/module/${params?.id}`],
+    enabled: !!params?.id,
+  });
 
-  const keyTerms = [
-    {
-      term: "Sound",
-      definition: "A form of energy that travels as vibrations through a medium (solid, liquid, or gas). Sound requires a material medium to propagate.",
-      example: "When you speak, your vocal cords vibrate and create sound waves in the air"
-    },
-    {
-      term: "Amplitude",
-      definition: "The maximum displacement of particles from their rest position in a wave. It determines the loudness of sound.",
-      example: "Shouting has higher amplitude than whispering"
-    },
-    {
-      term: "Frequency",
-      definition: "The number of complete oscillations or vibrations per second, measured in Hertz (Hz). It determines the pitch of sound.",
-      example: "A mosquito's buzz has high frequency (~500 Hz), while thunder has low frequency (~50 Hz)"
-    },
-    {
-      term: "Wavelength",
-      definition: "The distance between two consecutive compressions or rarefactions in a sound wave.",
-      example: "High-pitched sounds have shorter wavelengths than low-pitched sounds"
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+          <p className="text-lg text-muted-foreground">Generating your content...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="p-8 max-w-md text-center">
+          <h2 className="text-2xl font-bold mb-4">Content Not Found</h2>
+          <p className="text-muted-foreground mb-6">
+            The requested study module could not be found.
+          </p>
+          <Button onClick={() => setLocation("/")}>Return Home</Button>
+        </Card>
+      </div>
+    );
+  }
+
+  const module = data.data;
+  const content = module.content;
+  const { grade, subject, topic, curriculum, generationType } = module;
+  
+  const showStudyMaterial = generationType === "study" || generationType === "both";
+  const showPracticeQuestions = generationType === "practice" || generationType === "both";
+
+  const getDefaultPracticeTab = () => {
+    if (!content.practiceQuestions) return "recall";
+    const categories = ["recall", "understanding", "application", "analysis", "evaluation", "creation"];
+    for (const category of categories) {
+      if (content.practiceQuestions[category] && content.practiceQuestions[category].length > 0) {
+        return category;
+      }
     }
-  ];
+    return "recall";
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-12">
@@ -53,11 +82,11 @@ export default function Results() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge variant="outline" className="text-xs">Grade 8</Badge>
-                <Badge variant="outline" className="text-xs">Science</Badge>
-                <Badge variant="outline" className="text-xs">CBSE</Badge>
+                <Badge variant="outline" className="text-xs">Grade {grade}</Badge>
+                <Badge variant="outline" className="text-xs capitalize">{subject}</Badge>
+                {curriculum && <Badge variant="outline" className="text-xs uppercase">{curriculum}</Badge>}
               </div>
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold">Sound</h1>
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold">{topic}</h1>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -83,241 +112,299 @@ export default function Results() {
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl mt-8 space-y-8">
-        <SectionCard title="Topic Overview" icon={BookOpen} defaultOpen={true}>
-          <div className="space-y-4">
-            <p className="text-base leading-relaxed">
-              If you could see sound, it would look like ripples on water — energy moving, not the water itself! 
-              Sound is a fascinating form of energy that travels through vibrations in matter, bringing us music, 
-              speech, and the sounds of nature.
-            </p>
-            <div className="bg-primary/5 border-l-4 border-primary p-4 rounded-md">
-              <p className="text-sm font-medium text-primary mb-1">Why is this important?</p>
-              <p className="text-sm leading-relaxed">
-                Understanding sound helps us explain how we hear, why thunder follows lightning, 
-                how musical instruments work, and even how animals like bats navigate in the dark!
-              </p>
+        {showStudyMaterial && content.topicOverview && (
+          <SectionCard title="Topic Overview" icon={BookOpen} defaultOpen={true}>
+            <div className="space-y-4">
+              <p className="text-base leading-relaxed">{content.topicOverview}</p>
             </div>
-          </div>
-        </SectionCard>
+          </SectionCard>
+        )}
 
-        <SectionCard title="Study Material" icon={FileText} defaultOpen={true}>
-          <div className="space-y-6">
-            <div>
-              <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-                Main Idea
-              </h3>
-              <p className="text-base leading-relaxed bg-muted/50 p-4 rounded-md border">
-                Sound is a form of mechanical energy that propagates through vibrations in a medium. 
-                It cannot travel through a vacuum and requires particles to transfer energy from one location to another.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-lg mb-3">Detailed Explanation</h3>
-              <div className="prose prose-sm dark:prose-invert max-w-none space-y-3">
-                <p className="text-base leading-relaxed">
-                  When an object vibrates, it creates disturbances in the surrounding medium (air, water, or solid). 
-                  These disturbances travel as waves, compressing and expanding the particles in the medium.
+        {showStudyMaterial && content.studyMaterial && (
+          <SectionCard title="Study Material" icon={FileText} defaultOpen={true}>
+            <div className="space-y-6">
+              <div>
+                <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-primary" />
+                  Main Idea
+                </h3>
+                <p className="text-base leading-relaxed bg-muted/50 p-4 rounded-md border">
+                  {content.studyMaterial.mainIdea}
                 </p>
-                <div className="bg-accent/30 p-4 rounded-md border">
-                  <p className="text-sm font-medium mb-2 flex items-center gap-2">
-                    <Lightbulb className="h-4 w-4 text-primary" />
-                    Mnemonic: FAWL
-                  </p>
-                  <p className="text-sm">
-                    <strong>F</strong>requency, <strong>A</strong>mplitude, <strong>W</strong>avelength, <strong>L</strong>oudness
-                  </p>
-                </div>
-                <div className="bg-chart-1/10 p-4 rounded-md border border-chart-1/30">
-                  <p className="text-sm font-medium mb-2 flex items-center gap-2">
-                    <Star className="h-4 w-4 text-chart-1" />
-                    Fun Fact
-                  </p>
-                  <p className="text-sm">
-                    Sound travels faster in solids than in liquids, and faster in liquids than in gases! 
-                    In steel, sound travels at 5,960 m/s compared to just 340 m/s in air.
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-lg mb-3">Detailed Explanation</h3>
+                <div className="prose prose-sm dark:prose-invert max-w-none space-y-3">
+                  <p className="text-base leading-relaxed">
+                    {content.studyMaterial.detailedExplanation}
                   </p>
                 </div>
               </div>
+
+              {content.studyMaterial.realWorldExample && (
+                <div className="bg-chart-2/10 border border-chart-2/30 p-4 rounded-md">
+                  <h4 className="font-semibold text-sm mb-2 flex items-center gap-2 text-chart-2">
+                    <Zap className="h-4 w-4" />
+                    Real-World Example
+                  </h4>
+                  <p className="text-sm leading-relaxed">{content.studyMaterial.realWorldExample}</p>
+                </div>
+              )}
+
+              {content.studyMaterial.visualDescription && (
+                <div className="bg-primary/5 border border-primary/30 p-4 rounded-md">
+                  <h4 className="font-semibold text-sm mb-2 flex items-center gap-2 text-primary">
+                    <Star className="h-4 w-4" />
+                    Visual Guide
+                  </h4>
+                  <p className="text-sm leading-relaxed">{content.studyMaterial.visualDescription}</p>
+                </div>
+              )}
             </div>
+          </SectionCard>
+        )}
 
-            <div>
-              <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
-                <Zap className="h-5 w-5 text-chart-3" />
-                Quick Recap
-              </h3>
-              <ul className="space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Sound is a mechanical wave requiring a medium to travel</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Amplitude controls loudness, frequency controls pitch</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Speed of sound varies with medium and temperature</span>
-                </li>
-              </ul>
+        {showStudyMaterial && content.keyTerms && content.keyTerms.length > 0 && (
+          <SectionCard title="Key Terms & Definitions" icon={List} defaultOpen={true}>
+            <KeyTermsTable terms={content.keyTerms} />
+          </SectionCard>
+        )}
+
+        {showStudyMaterial && content.funLearning && (
+          <SectionCard title="Fun Learning Aids" icon={Lightbulb} defaultOpen={true}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {content.funLearning.mnemonic && (
+                <div className="bg-primary/5 border border-primary/30 p-4 rounded-md">
+                  <h4 className="font-semibold text-sm mb-2 text-primary">Mnemonic</h4>
+                  <p className="text-sm leading-relaxed">{content.funLearning.mnemonic}</p>
+                </div>
+              )}
+
+              {content.funLearning.funFact && (
+                <div className="bg-chart-3/10 border border-chart-3/30 p-4 rounded-md">
+                  <h4 className="font-semibold text-sm mb-2 text-chart-3">Fun Fact</h4>
+                  <p className="text-sm leading-relaxed">{content.funLearning.funFact}</p>
+                </div>
+              )}
+
+              {content.funLearning.analogy && (
+                <div className="bg-chart-2/10 border border-chart-2/30 p-4 rounded-md">
+                  <h4 className="font-semibold text-sm mb-2 text-chart-2">Analogy</h4>
+                  <p className="text-sm leading-relaxed">{content.funLearning.analogy}</p>
+                </div>
+              )}
             </div>
-          </div>
-        </SectionCard>
+          </SectionCard>
+        )}
 
-        <SectionCard title="Key Terms" icon={List} defaultOpen={true}>
-          <KeyTermsTable terms={keyTerms} />
-        </SectionCard>
+        {showPracticeQuestions && content.practiceQuestions && (
+          <SectionCard title="Practice Questions" icon={Brain} defaultOpen={true}>
+            <Tabs defaultValue={getDefaultPracticeTab()} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+                {content.practiceQuestions.recall && content.practiceQuestions.recall.length > 0 && (
+                  <TabsTrigger value="recall">Recall</TabsTrigger>
+                )}
+                {content.practiceQuestions.understanding && content.practiceQuestions.understanding.length > 0 && (
+                  <TabsTrigger value="understanding">Understanding</TabsTrigger>
+                )}
+                {content.practiceQuestions.application && content.practiceQuestions.application.length > 0 && (
+                  <TabsTrigger value="application">Application</TabsTrigger>
+                )}
+                {content.practiceQuestions.analysis && content.practiceQuestions.analysis.length > 0 && (
+                  <TabsTrigger value="analysis">Analysis</TabsTrigger>
+                )}
+                {content.practiceQuestions.evaluation && content.practiceQuestions.evaluation.length > 0 && (
+                  <TabsTrigger value="evaluation">Evaluation</TabsTrigger>
+                )}
+                {content.practiceQuestions.creation && content.practiceQuestions.creation.length > 0 && (
+                  <TabsTrigger value="creation">Creation</TabsTrigger>
+                )}
+              </TabsList>
 
-        <SectionCard title="Practice & Assessment" icon={Brain} defaultOpen={true}>
-          <Tabs defaultValue="understand" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 h-auto">
-              <TabsTrigger value="remember" data-testid="tab-remember" className="text-xs sm:text-sm">
-                Remember
-              </TabsTrigger>
-              <TabsTrigger value="understand" data-testid="tab-understand" className="text-xs sm:text-sm">
-                Understand
-              </TabsTrigger>
-              <TabsTrigger value="apply" data-testid="tab-apply" className="text-xs sm:text-sm">
-                Apply
-              </TabsTrigger>
-              <TabsTrigger value="analyze" data-testid="tab-analyze" className="text-xs sm:text-sm">
-                Analyze
-              </TabsTrigger>
-            </TabsList>
+              {content.practiceQuestions.recall && content.practiceQuestions.recall.length > 0 && (
+                <TabsContent value="recall" className="space-y-4 mt-6">
+                  {content.practiceQuestions.recall.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
 
-            <TabsContent value="remember" className="space-y-4 mt-6">
-              <div className="bg-muted/50 p-4 rounded-md border mb-4">
-                <h4 className="font-semibold mb-2">Level 1: Recall</h4>
-                <p className="text-sm text-muted-foreground">Basic concepts and definitions</p>
-              </div>
-              <QuestionCard
-                questionNumber={1}
-                type="short"
-                question="Define sound."
-                answer="Sound is a form of energy that travels as vibrations through a medium (solid, liquid, or gas). It is produced when an object vibrates and creates disturbances in the surrounding particles."
-              />
-              <QuestionCard
-                questionNumber={2}
-                type="short"
-                question="What is the SI unit of frequency?"
-                answer="The SI unit of frequency is Hertz (Hz), which represents one oscillation or cycle per second."
-              />
-            </TabsContent>
+              {content.practiceQuestions.understanding && content.practiceQuestions.understanding.length > 0 && (
+                <TabsContent value="understanding" className="space-y-4 mt-6">
+                  {content.practiceQuestions.understanding.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
 
-            <TabsContent value="understand" className="space-y-4 mt-6">
-              <div className="bg-muted/50 p-4 rounded-md border mb-4">
-                <h4 className="font-semibold mb-2">Level 2: Conceptual Understanding</h4>
-                <p className="text-sm text-muted-foreground">Multiple choice questions to test your understanding</p>
-              </div>
-              <MCQQuestion
-                questionNumber={1}
-                question="What happens to the speed of sound when temperature increases?"
-                options={[
-                  "It increases",
-                  "It decreases",
-                  "It remains the same",
-                  "It becomes zero"
-                ]}
-                correctAnswer={0}
-                explanation="The speed of sound increases with temperature because higher temperature means particles have more kinetic energy and vibrate faster, allowing sound waves to travel more quickly."
-              />
-              <MCQQuestion
-                questionNumber={2}
-                question="In which medium does sound travel fastest?"
-                options={[
-                  "Air",
-                  "Water",
-                  "Steel",
-                  "Vacuum"
-                ]}
-                correctAnswer={2}
-                explanation="Sound travels fastest in steel (a solid) because particles in solids are closely packed, allowing vibrations to transfer energy more efficiently. Sound cannot travel in a vacuum."
-              />
-            </TabsContent>
+              {content.practiceQuestions.application && content.practiceQuestions.application.length > 0 && (
+                <TabsContent value="application" className="space-y-4 mt-6">
+                  {content.practiceQuestions.application.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
 
-            <TabsContent value="apply" className="space-y-4 mt-6">
-              <div className="bg-muted/50 p-4 rounded-md border mb-4">
-                <h4 className="font-semibold mb-2">Level 3: Application</h4>
-                <p className="text-sm text-muted-foreground">Numerical problems and real-world scenarios</p>
-              </div>
-              <QuestionCard
-                questionNumber={1}
-                type="medium"
-                question="A sound wave travels 340 meters in 2 seconds. Calculate its speed."
-                answer={`Given:
-Distance = 340 m
-Time = 2 s
+              {content.practiceQuestions.analysis && content.practiceQuestions.analysis.length > 0 && (
+                <TabsContent value="analysis" className="space-y-4 mt-6">
+                  {content.practiceQuestions.analysis.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
 
-Formula: Speed = Distance / Time
+              {content.practiceQuestions.evaluation && content.practiceQuestions.evaluation.length > 0 && (
+                <TabsContent value="evaluation" className="space-y-4 mt-6">
+                  {content.practiceQuestions.evaluation.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
 
-Solution:
-Speed = 340 m / 2 s
-Speed = 170 m/s
+              {content.practiceQuestions.creation && content.practiceQuestions.creation.length > 0 && (
+                <TabsContent value="creation" className="space-y-4 mt-6">
+                  {content.practiceQuestions.creation.map((q: any, idx: number) => (
+                    q.type === "mcq" ? (
+                      <MCQQuestion
+                        key={idx}
+                        question={q.question}
+                        options={q.options}
+                        correctAnswer={q.correctAnswer}
+                        marks={q.marks}
+                      />
+                    ) : (
+                      <QuestionCard
+                        key={idx}
+                        question={q.question}
+                        type={q.type}
+                        difficulty={q.difficulty}
+                        marks={q.marks}
+                      />
+                    )
+                  ))}
+                </TabsContent>
+              )}
+            </Tabs>
+          </SectionCard>
+        )}
 
-Therefore, the speed of sound in this case is 170 m/s.`}
-              />
-            </TabsContent>
+        {showStudyMaterial && content.quickRecap && content.quickRecap.length > 0 && (
+          <SectionCard title="Quick Recap" icon={CheckCircle2} defaultOpen={true}>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {content.quickRecap.map((item: string, idx: number) => (
+                <SummaryCard key={idx} content={item} />
+              ))}
+            </div>
+          </SectionCard>
+        )}
 
-            <TabsContent value="analyze" className="space-y-4 mt-6">
-              <div className="bg-muted/50 p-4 rounded-md border mb-4">
-                <h4 className="font-semibold mb-2">Level 4: Analysis & Evaluation</h4>
-                <p className="text-sm text-muted-foreground">Case-based and comparative reasoning</p>
-              </div>
-              <QuestionCard
-                questionNumber={1}
-                type="long"
-                question="Why does sound travel faster in solids than in gases? Explain with molecular structure."
-                answer={`Sound travels faster in solids than in gases due to the arrangement and proximity of particles:
+        {showStudyMaterial && content.learningPath && (
+          <SectionCard title="Learning Path" icon={Star} defaultOpen={false}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {content.learningPath.prerequisite && (
+                <div className="border rounded-md p-4">
+                  <h4 className="font-semibold text-sm mb-2">Before this topic</h4>
+                  <p className="text-sm text-muted-foreground">{content.learningPath.prerequisite}</p>
+                </div>
+              )}
 
-1. Particle Arrangement:
-   - In solids: Particles are tightly packed and closely bonded
-   - In gases: Particles are far apart with weak interactions
+              {content.learningPath.connections && (
+                <div className="border rounded-md p-4">
+                  <h4 className="font-semibold text-sm mb-2">Connections</h4>
+                  <p className="text-sm text-muted-foreground">{content.learningPath.connections}</p>
+                </div>
+              )}
 
-2. Energy Transfer:
-   - Solids: Vibrations transfer quickly between closely-packed particles
-   - Gases: Particles must travel longer distances to collide and transfer energy
-
-3. Elasticity:
-   - Solids have higher elasticity, allowing them to return to original position quickly
-   - This rapid restoration enables faster wave propagation
-
-Example: Sound travels at ~5,960 m/s in steel but only ~340 m/s in air at room temperature.`}
-              />
-            </TabsContent>
-          </Tabs>
-        </SectionCard>
-
-        <SectionCard title="Summary Cards" icon={Sparkles} defaultOpen={true} collapsible={false}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <SummaryCard
-              title="Concept Card"
-              icon={Lightbulb}
-              content="Sound is mechanical energy that travels through vibrations in a medium. It cannot travel through a vacuum."
-            />
-            <SummaryCard
-              title="Memory Card"
-              icon={Brain}
-              content="FAWL - Frequency (pitch), Amplitude (loudness), Wavelength (distance), Loudness (intensity)"
-            />
-            <SummaryCard
-              title="Example Card"
-              icon={FileText}
-              content="Thunder and lightning occur simultaneously, but we see lightning first because light travels much faster than sound (3×10⁸ m/s vs 340 m/s)"
-            />
-            <SummaryCard
-              title="Revision Card"
-              icon={CheckCircle2}
-              content="Speed of sound: Solid > Liquid > Gas. Higher temperature = faster sound. Amplitude ≠ Pitch."
-            />
-            <SummaryCard
-              title="Fun Fact Card"
-              icon={Star}
-              content="Astronauts in space can't hear each other speak even when close together because there's no air to carry sound waves!"
-              colorClass="text-chart-1"
-            />
-          </div>
-        </SectionCard>
+              {content.learningPath.nextTopic && (
+                <div className="border rounded-md p-4">
+                  <h4 className="font-semibold text-sm mb-2">What's next</h4>
+                  <p className="text-sm text-muted-foreground">{content.learningPath.nextTopic}</p>
+                </div>
+              )}
+            </div>
+          </SectionCard>
+        )}
       </div>
     </div>
   );
