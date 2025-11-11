@@ -53,8 +53,11 @@ The application follows a monorepo structure with a **React + Vite frontend** an
 - **Connection Pooling**: Neon's connection pooling for efficient database access
 
 **Database Schema**:
-1. **users table**: Stores user authentication data (id, username, password)
-2. **study_modules table**: Stores generated educational content with metadata (id, grade, subject, topic, curriculum, generation_type, content as JSONB, created_at)
+1. **users table**: Stores user authentication and profile data
+   - OAuth fields: id, email, firstName, lastName, profileImageUrl (from Replit Auth)
+   - Profile fields: grade, defaultCurriculum, profileCompleted (mandatory post-login collection)
+   - Timestamps: createdAt, updatedAt
+2. **study_modules table**: Stores generated educational content with metadata (id, userId, grade, subject, topic, curriculum, generation_type, content as JSONB, created_at)
 
 **Rationale**: Drizzle provides excellent TypeScript support and type safety. JSONB storage for content allows flexible schema for varied educational material structures. Neon serverless PostgreSQL reduces operational overhead.
 
@@ -121,5 +124,41 @@ The application follows a monorepo structure with a **React + Vite frontend** an
   - Cartographer for code navigation
   - Dev banner for development builds
 
+### Authentication & Authorization
+
+**Replit Auth Integration** (OAuth with Google):
+- Uses Replit Auth for secure, standards-compliant authentication
+- No password storage or management required
+- Better UX for students (Google sign-in)
+- Safer for minors (no password reset flows)
+
+**Post-Login Profile Completion Flow**:
+1. User clicks Register/Sign In → Replit OAuth (Google login)
+2. After successful OAuth, user created in database
+3. Redirected back to app
+4. If `profileCompleted === false`, non-dismissible ProfileDialog appears
+5. User provides: Grade level (required), Preferred curriculum (optional)
+6. Profile submitted to `/api/auth/complete-profile` endpoint
+7. Backend validates with Zod schema and sets `profileCompleted = true`
+8. User can now access protected features
+
+**Security Enforcement** (Defense in Depth):
+- **Frontend Gating**: Router blocks rendering of authenticated routes until profile complete
+- **Backend Enforcement**: `requireProfileComplete` middleware on protected API endpoints
+- **Protected Endpoints**: POST /api/generate, GET /api/module/:id
+- **Response**: 403 with "Profile incomplete" message for incomplete profiles
+- **No Bypasses**: Both UI and API enforce mandatory profile completion
+
+**Components**:
+- `ProfileDialog.tsx`: Collects grade + curriculum preferences (non-dismissible)
+- `ProfileCompletionHandler.tsx`: Monitors auth state and shows dialog when needed
+- `requireProfileComplete` middleware: Server-side enforcement on protected routes
+
+**API Endpoints**:
+- `GET /api/auth/user`: Returns user data including `profileCompleted` flag
+- `POST /api/auth/complete-profile`: Updates profile with Zod validation
+- `POST /api/auth/logout`: Destroys session
+
 ### Session Management
-- **connect-pg-simple**: PostgreSQL session store for Express sessions (configured but authentication may not be fully implemented)
+- **express-session**: Session management with secure cookies
+- **connect-pg-simple**: PostgreSQL session store for Express sessions
