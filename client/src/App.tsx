@@ -30,7 +30,7 @@ function Router() {
           <Route path="/terms" component={Terms} />
           <Route path="/disclaimer" component={Disclaimer} />
           <Route path="/about" component={About} />
-          <Route component={Landing} />
+          <Route component={NotFound} />
         </>
       ) : (
         <>

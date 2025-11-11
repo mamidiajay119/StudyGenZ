@@ -14,32 +14,32 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
+    <div className="min-h-screen bg-gradient-to-b from-background to-muted/20 pb-16">
       <div
-        className="relative h-[50vh] sm:h-[60vh] bg-cover bg-center overflow-hidden"
+        className="relative h-[35vh] sm:h-[40vh] bg-cover bg-center overflow-hidden"
         style={{
           backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), url(${heroImage})`,
         }}
       >
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl text-center">
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-4 sm:mb-6">
+        <div className="absolute inset-0 flex items-center justify-center px-4">
+          <div className="container mx-auto max-w-4xl text-center">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3 sm:mb-4">
               Generate Complete Study Modules in Seconds
             </h1>
-            <p className="text-lg sm:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-base sm:text-lg text-white/90 max-w-2xl mx-auto leading-relaxed">
               Comprehensive learning materials and practice questions designed for students in grades 7-10
             </p>
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl -mt-16 sm:-mt-20 relative z-10">
-        <div className="bg-card border rounded-xl shadow-lg p-6 sm:p-8 mb-12">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl -mt-12 sm:-mt-16 relative z-10">
+        <div className="bg-card border rounded-xl shadow-lg p-4 sm:p-6 mb-12">
           <div className="max-w-2xl mx-auto">
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold mb-2 text-center">
+            <h2 className="font-serif text-xl sm:text-2xl font-semibold mb-2 text-center">
               Start Your Learning Journey
             </h2>
-            <p className="text-muted-foreground text-center mb-8">
+            <p className="text-sm sm:text-base text-muted-foreground text-center mb-6">
               Enter your topic details to generate a complete study module with practice questions
             </p>
             <InputForm onSubmit={handleSubmit} isLoading={false} />
