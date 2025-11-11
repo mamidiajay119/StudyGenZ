@@ -7,12 +7,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useEffect } from "react";
 import heroImage from '@assets/generated_images/Educational_hero_students_studying_a336b640.png';
 
 export default function Home() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const generateMutation = useMutation({
     mutationFn: async (values: any) => {
@@ -34,6 +35,29 @@ export default function Home() {
   const handleSubmit = (values: any) => {
     generateMutation.mutate(values);
   };
+
+  // Check for pending generation data after login
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      const pendingData = localStorage.getItem('pendingGeneration');
+      if (pendingData) {
+        try {
+          const formData = JSON.parse(pendingData);
+          // Clear the pending data immediately
+          localStorage.removeItem('pendingGeneration');
+          // Auto-submit the form
+          toast({
+            title: "Generating Your Study Module",
+            description: "Please wait while we create your personalized content...",
+          });
+          generateMutation.mutate(formData);
+        } catch (error) {
+          console.error("Failed to parse pending generation data:", error);
+          localStorage.removeItem('pendingGeneration');
+        }
+      }
+    }
+  }, [isAuthenticated, user]);
 
   const handleLogout = async () => {
     try {
