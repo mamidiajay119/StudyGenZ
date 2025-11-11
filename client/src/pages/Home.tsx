@@ -9,10 +9,23 @@ import heroImage from '@assets/generated_images/Educational_hero_students_studyi
 export default function Home() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
   const handleSubmit = (values: any) => {
-    // Store the form data in sessionStorage and navigate immediately
+    // Check if user is authenticated before proceeding
+    if (!isAuthenticated) {
+      // Save form data to localStorage for after login
+      localStorage.setItem('pendingGeneration', JSON.stringify(values));
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to generate your study module.",
+      });
+      // Redirect to login
+      window.location.href = "/api/login";
+      return;
+    }
+
+    // User is authenticated - proceed with generation
     sessionStorage.setItem('generationData', JSON.stringify(values));
     setLocation(`/results/generating`);
   };
@@ -70,7 +83,7 @@ export default function Home() {
             <p className="text-muted-foreground text-center mb-8">
               Enter your topic details to generate a complete study module with practice questions
             </p>
-            <InputForm onSubmit={handleSubmit} isLoading={false} />
+            <InputForm onSubmit={handleSubmit} isLoading={isLoading} />
           </div>
         </div>
 
