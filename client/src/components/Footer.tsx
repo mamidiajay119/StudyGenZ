@@ -22,18 +22,18 @@ export function Footer() {
             <h3 className="font-semibold mb-4">Quick Links</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/" data-testid="link-footer-home">
-                  <a className="text-white/70 hover:text-white transition-colors">Home</a>
+                <Link href="/">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-home">Home</span>
                 </Link>
               </li>
               <li>
-                <Link href="/about" data-testid="link-footer-about">
-                  <a className="text-white/70 hover:text-white transition-colors">About Us</a>
+                <Link href="/about">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-about">About Us</span>
                 </Link>
               </li>
               <li>
-                <Link href="/contact" data-testid="link-footer-contact">
-                  <a className="text-white/70 hover:text-white transition-colors">Contact</a>
+                <Link href="/contact">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-contact">Contact</span>
                 </Link>
               </li>
             </ul>
@@ -43,18 +43,18 @@ export function Footer() {
             <h3 className="font-semibold mb-4">Legal</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/privacy" data-testid="link-footer-privacy">
-                  <a className="text-white/70 hover:text-white transition-colors">Privacy Policy</a>
+                <Link href="/privacy">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-privacy">Privacy Policy</span>
                 </Link>
               </li>
               <li>
-                <Link href="/terms" data-testid="link-footer-terms">
-                  <a className="text-white/70 hover:text-white transition-colors">Terms of Service</a>
+                <Link href="/terms">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-terms">Terms of Service</span>
                 </Link>
               </li>
               <li>
-                <Link href="/disclaimer" data-testid="link-footer-disclaimer">
-                  <a className="text-white/70 hover:text-white transition-colors">Disclaimer</a>
+                <Link href="/disclaimer">
+                  <span className="text-white/70 hover:text-white transition-colors cursor-pointer" data-testid="link-footer-disclaimer">Disclaimer</span>
                 </Link>
               </li>
             </ul>
