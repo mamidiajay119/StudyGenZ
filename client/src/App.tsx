@@ -21,30 +21,20 @@ import NotFound from "@/pages/not-found";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  if (isLoading) {
+    return null;
+  }
+
   return (
     <Switch>
-      {isLoading || !isAuthenticated ? (
-        <>
-          <Route path="/" component={Landing} />
-          <Route path="/contact" component={Contact} />
-          <Route path="/privacy" component={Privacy} />
-          <Route path="/terms" component={Terms} />
-          <Route path="/disclaimer" component={Disclaimer} />
-          <Route path="/about" component={About} />
-          <Route component={NotFound} />
-        </>
-      ) : (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/results/:id" component={Results} />
-          <Route path="/contact" component={Contact} />
-          <Route path="/privacy" component={Privacy} />
-          <Route path="/terms" component={Terms} />
-          <Route path="/disclaimer" component={Disclaimer} />
-          <Route path="/about" component={About} />
-          <Route component={NotFound} />
-        </>
-      )}
+      <Route path="/">{isAuthenticated ? <Home /> : <Landing />}</Route>
+      <Route path="/results/:id">{isAuthenticated ? <Results /> : <NotFound />}</Route>
+      <Route path="/contact" component={Contact} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/disclaimer" component={Disclaimer} />
+      <Route path="/about" component={About} />
+      <Route component={NotFound} />
     </Switch>
   );
 }
