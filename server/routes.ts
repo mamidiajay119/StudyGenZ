@@ -3,12 +3,42 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { studyModuleRequestSchema } from "@shared/schema";
 import OpenAI from "openai";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup authentication middleware
+  await setupAuth(app);
+
+  // Auth endpoint to get current user
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ 
+          success: false,
+          error: "User not found" 
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: user
+      });
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ 
+        success: false,
+        message: "Failed to fetch user" 
+      });
+    }
+  });
+
   app.get("/api/module/:id", async (req, res) => {
     try {
       const { id } = req.params;
@@ -34,8 +64,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/generate", async (req, res) => {
+  app.post("/api/generate", isAuthenticated, async (req: any, res) => {
     try {
+      const userId = req.user.claims.sub;
       const validatedData = studyModuleRequestSchema.parse(req.body);
       
       const { grade, subject, topic, curriculum, generationType } = validatedData;
@@ -186,12 +217,14 @@ Return ONLY valid JSON with these exact 7 keys.`;
       }
       
       const savedModule = await storage.createStudyModule({
+        userId,
         grade: validatedData.grade,
         subject: validatedData.subject,
         topic: validatedData.topic,
         curriculum: validatedData.curriculum,
         generationType: validatedData.generationType,
         content: filteredContent,
+        isSaved: true,
       });
       
       res.json({
