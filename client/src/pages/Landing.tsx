@@ -34,12 +34,12 @@ export default function Landing() {
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl -mt-12 sm:-mt-16 relative z-10">
-        <div className="bg-card border rounded-xl shadow-lg py-4 px-3 sm:py-6 sm:px-4 mb-12">
-          <div className="max-w-2xl mx-auto">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold mb-2 text-center">
+        <div className="bg-card border rounded-xl shadow-lg py-4 px-3 sm:py-5 sm:px-4 mb-12">
+          <div className="max-w-xl mx-auto">
+            <h2 className="font-serif text-lg sm:text-xl font-semibold mb-1 text-center">
               Start Your Learning Journey
             </h2>
-            <p className="text-sm sm:text-base text-muted-foreground text-center mb-6">
+            <p className="text-xs sm:text-sm text-muted-foreground text-center mb-5">
               Enter your topic details to generate a complete study module with practice questions
             </p>
             <InputForm onSubmit={handleSubmit} isLoading={false} />
