@@ -6,6 +6,23 @@ StudyGenZ is an AI-powered educational content generation platform that creates 
 
 ## Recent Changes (November 12, 2025)
 
+- **Practice Questions Restructuring**: Major update to question generation and display system
+  - **Answers for All Questions**: Every question type now includes detailed answers
+    * MCQs: Options, correct answer index (0-3), and explanation
+    * Short-answer: 2-3 sentence answers
+    * Long-answer: Multi-paragraph detailed answers with key points
+    * Fill-in-blank: Correct word/phrase
+    * Practical: Numbered steps or detailed solutions
+  - **Show Answer Toggle**: All questions (MCQ and non-MCQ) now have "Show Answer" button
+    * Answers hidden by default for active learning
+    * Click to reveal detailed explanations and solutions
+  - **Separate Assessment Section**: New dedicated "Assessment Quiz" section
+    * 15-20 MCQs covering all concepts from the topic
+    * Designed for graded self-assessment
+    * Separate from practice questions (which are for study/reference)
+  - **Backend**: Updated OpenAI prompts in `server/routes.ts` to generate comprehensive answers
+  - **Frontend**: Updated `client/src/pages/Results.tsx` to display answers and Assessment section
+  - Components: `QuestionCard.tsx`, `MCQQuestion.tsx`
 - **Header Styling**: Updated header to always use black background
   - Header background is now always black, regardless of light/dark mode
   - Uses black StudyGenZ logo (`studygenz-logo-black.png`)
@@ -16,6 +33,10 @@ StudyGenZ is an AI-powered educational content generation platform that creates 
   - Form data saved to localStorage when user needs to sign in
   - Generation auto-resumes after successful authentication
   - Proper data flow ensures correct grade/subject/topic display throughout
+- **Landing Page**: Reduced form card size for better visual hierarchy
+  - Card max-width reduced from 672px to 576px
+  - Tighter heading and text sizing
+  - Reduced padding for more compact appearance
 - **Loading Experience**: Improved UX with instant navigation and animated loader
   - Users are immediately redirected to Results page upon form submission
   - Results page header displays topic metadata (grade, subject, curriculum, topic) while content generates
