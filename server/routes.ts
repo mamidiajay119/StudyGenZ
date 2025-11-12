@@ -214,32 +214,47 @@ Generate the following 6 sections in JSON format:
 
 Return ONLY valid JSON with these exact 6 keys.`;
       } else if (generationType === "practice") {
-        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive practice questions${curriculumText}.`;
+        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive practice questions with detailed answers${curriculumText}.`;
         
         userPrompt = `Create a comprehensive practice question set for Grade ${grade} ${subject} on the topic "${topic}".
 
-Generate practice questions in JSON format with a practiceQuestions object containing:
-   - recall: Array of 15-20 basic recall questions (multiple choice and short answer)
-   - understanding: Array of 15-20 conceptual questions requiring explanation
-   - application: Array of 15-20 problem-solving questions
-   - analysis: Array of 10-15 analytical thinking questions
-   - evaluation: Array of 10-15 critical evaluation questions
-   - creation: Array of 5-10 creative/project-based questions
+Generate practice questions in JSON format with TWO objects:
 
-Each question should have:
+1. practiceQuestions: An object with study questions (for reference only, not graded) containing:
+   - recall: Array of 15-20 basic recall questions (mix of mcq, short, fill-in-blank)
+   - understanding: Array of 15-20 conceptual questions (mix of short and long)
+   - application: Array of 15-20 problem-solving questions (mix of short, long, practical)
+   - analysis: Array of 10-15 analytical thinking questions (mostly long)
+   - evaluation: Array of 10-15 critical evaluation questions (mostly long)
+   - creation: Array of 5-10 creative/project-based questions (practical and long)
+
+2. assessment: Array of 15-20 MCQs ONLY covering ALL concepts from the topic (for graded assessment)
+
+Each question MUST have these fields:
    - question: The question text
-   - type: "mcq", "short", "long", or "practical"
+   - type: "mcq", "short", "long", "fill-in-blank", or "practical"
    - difficulty: "easy", "medium", or "hard"
    - marks: Point value (1-5)
-   - For MCQs: options (array of 4 choices) and correctAnswer (the correct option text)
+   
+   FOR MCQs ONLY (in both practiceQuestions and assessment):
+   - options: Array of 4 option strings
+   - correctAnswer: The index number (0-3) of the correct option
+   - explanation: 2-3 sentences explaining why the answer is correct
+   
+   FOR NON-MCQ types (short, long, fill-in-blank, practical):
+   - answer: The complete answer as a string
+     * short: 2-3 sentence answer
+     * long: detailed multi-paragraph answer with key points
+     * fill-in-blank: the word/phrase that fills the blank
+     * practical: numbered steps or detailed solution
 
-Return ONLY valid JSON with a practiceQuestions object containing the arrays above.`;
+Return ONLY valid JSON with practiceQuestions and assessment objects.`;
       } else {
-        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive study materials with extensive practice questions${curriculumText}.`;
+        systemPrompt = `You are an expert educational content creator for students in grades 7-10. Create comprehensive study materials with extensive practice questions and detailed answers${curriculumText}.`;
         
         userPrompt = `Create a complete learning module for Grade ${grade} ${subject} on the topic "${topic}". 
 
-Generate the following 7 sections in JSON format:
+Generate the following 8 sections in JSON format:
 
 1. topicOverview: A 2-paragraph engaging introduction that explains what the topic is about and why it matters to students.
 
@@ -266,22 +281,35 @@ Generate the following 7 sections in JSON format:
    - nextTopic: What topic naturally follows this one
    - connections: How this topic connects to other subjects
 
-7. practiceQuestions: An object with:
-   - recall: Array of 15-20 basic recall questions (multiple choice and short answer)
-   - understanding: Array of 15-20 conceptual questions requiring explanation
-   - application: Array of 15-20 problem-solving questions
-   - analysis: Array of 10-15 analytical thinking questions
-   - evaluation: Array of 10-15 critical evaluation questions
-   - creation: Array of 5-10 creative/project-based questions
+7. practiceQuestions: An object with study questions (for reference only, not graded) containing:
+   - recall: Array of 15-20 basic recall questions (mix of mcq, short, fill-in-blank)
+   - understanding: Array of 15-20 conceptual questions (mix of short and long)
+   - application: Array of 15-20 problem-solving questions (mix of short, long, practical)
+   - analysis: Array of 10-15 analytical thinking questions (mostly long)
+   - evaluation: Array of 10-15 critical evaluation questions (mostly long)
+   - creation: Array of 5-10 creative/project-based questions (practical and long)
 
-Each question in practiceQuestions should have:
+8. assessment: Array of 15-20 MCQs ONLY covering ALL concepts from the topic (for graded assessment)
+
+Each question MUST have these fields:
    - question: The question text
-   - type: "mcq", "short", "long", or "practical"
+   - type: "mcq", "short", "long", "fill-in-blank", or "practical"
    - difficulty: "easy", "medium", or "hard"
    - marks: Point value (1-5)
-   - For MCQs: options (array of 4 choices) and correctAnswer (the correct option text)
+   
+   FOR MCQs ONLY (in both practiceQuestions and assessment):
+   - options: Array of 4 option strings
+   - correctAnswer: The index number (0-3) of the correct option
+   - explanation: 2-3 sentences explaining why the answer is correct
+   
+   FOR NON-MCQ types (short, long, fill-in-blank, practical):
+   - answer: The complete answer as a string
+     * short: 2-3 sentence answer
+     * long: detailed multi-paragraph answer with key points
+     * fill-in-blank: the word/phrase that fills the blank
+     * practical: numbered steps or detailed solution
 
-Return ONLY valid JSON with these exact 7 keys.`;
+Return ONLY valid JSON with these exact 8 keys.`;
       }
 
       const completion = await openai.chat.completions.create({

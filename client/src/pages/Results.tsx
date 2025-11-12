@@ -13,6 +13,7 @@ import {
   Zap,
   Star,
   Download,
+  Target,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -308,18 +309,19 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
@@ -332,18 +334,19 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
@@ -356,18 +359,19 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
@@ -380,18 +384,19 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
@@ -404,18 +409,19 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
@@ -428,24 +434,48 @@ export default function Results() {
                     q.type === "mcq" ? (
                       <MCQQuestion
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
                         options={q.options}
                         correctAnswer={q.correctAnswer}
-                        marks={q.marks}
+                        explanation={q.explanation || "No explanation provided"}
                       />
                     ) : (
                       <QuestionCard
                         key={idx}
+                        questionNumber={idx + 1}
                         question={q.question}
+                        answer={q.answer || "No answer provided"}
                         type={q.type}
-                        difficulty={q.difficulty}
-                        marks={q.marks}
                       />
                     )
                   ))}
                 </TabsContent>
               )}
             </Tabs>
+          </SectionCard>
+        )}
+
+        {content.assessment && content.assessment.length > 0 && (
+          <SectionCard title="Assessment Quiz" icon={Target} defaultOpen={true}>
+            <div className="mb-4 p-4 bg-primary/5 border border-primary/20 rounded-md">
+              <p className="text-sm text-muted-foreground">
+                Test your understanding with this {content.assessment.length}-question quiz covering all key concepts. 
+                Select an answer and click "Show Answer" to check your response.
+              </p>
+            </div>
+            <div className="space-y-4">
+              {content.assessment.map((q: any, idx: number) => (
+                <MCQQuestion
+                  key={idx}
+                  questionNumber={idx + 1}
+                  question={q.question}
+                  options={q.options}
+                  correctAnswer={q.correctAnswer}
+                  explanation={q.explanation || "No explanation provided"}
+                />
+              ))}
+            </div>
           </SectionCard>
         )}
 
