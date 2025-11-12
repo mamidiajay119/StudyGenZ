@@ -34,7 +34,7 @@ export default function Landing() {
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl -mt-12 sm:-mt-16 relative z-10">
-        <div className="bg-card border rounded-xl shadow-lg p-4 sm:p-6 mb-12">
+        <div className="bg-card border rounded-xl shadow-lg py-4 px-3 sm:py-6 sm:px-4 mb-12">
           <div className="max-w-2xl mx-auto">
             <h2 className="font-serif text-xl sm:text-2xl font-semibold mb-2 text-center">
               Start Your Learning Journey
