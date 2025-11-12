@@ -95,9 +95,13 @@ export function MCQQuestion({
               <p className="text-sm font-medium mb-2 text-primary">
                 Correct Answer: {String.fromCharCode(65 + correctAnswer)}
               </p>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {explanation}
-              </p>
+              <div className="text-sm leading-relaxed text-muted-foreground space-y-2">
+                {explanation.split('\n').map((paragraph, idx) => (
+                  paragraph.trim() && (
+                    <p key={idx}>{paragraph.trim()}</p>
+                  )
+                ))}
+              </div>
             </div>
           )}
         </div>

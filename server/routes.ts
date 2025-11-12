@@ -239,14 +239,14 @@ Each question MUST have these fields:
    FOR MCQs ONLY (in both practiceQuestions and assessment):
    - options: Array of 4 option strings
    - correctAnswer: The index number (0-3) of the correct option
-   - explanation: 2-3 sentences explaining why the answer is correct
+   - explanation: 2-3 sentences explaining why the answer is correct (use \\n between sentences for readability)
    
    FOR NON-MCQ types (short, long, fill-in-blank, practical):
-   - answer: The complete answer as a string
-     * short: 2-3 sentence answer
-     * long: detailed multi-paragraph answer with key points
+   - answer: The complete answer as a string with proper formatting:
+     * short: 2-3 sentence answer (separate sentences with \\n)
+     * long: detailed answer with 3-5 key points, each on a new line (use \\n between points)
      * fill-in-blank: the word/phrase that fills the blank
-     * practical: numbered steps or detailed solution
+     * practical: numbered steps (1. Step\\n2. Step\\n3. Step format)
 
 Return ONLY valid JSON with practiceQuestions and assessment objects.`;
       } else {
@@ -300,14 +300,14 @@ Each question MUST have these fields:
    FOR MCQs ONLY (in both practiceQuestions and assessment):
    - options: Array of 4 option strings
    - correctAnswer: The index number (0-3) of the correct option
-   - explanation: 2-3 sentences explaining why the answer is correct
+   - explanation: 2-3 sentences explaining why the answer is correct (use \\n between sentences for readability)
    
    FOR NON-MCQ types (short, long, fill-in-blank, practical):
-   - answer: The complete answer as a string
-     * short: 2-3 sentence answer
-     * long: detailed multi-paragraph answer with key points
+   - answer: The complete answer as a string with proper formatting:
+     * short: 2-3 sentence answer (separate sentences with \\n)
+     * long: detailed answer with 3-5 key points, each on a new line (use \\n between points)
      * fill-in-blank: the word/phrase that fills the blank
-     * practical: numbered steps or detailed solution
+     * practical: numbered steps (1. Step\\n2. Step\\n3. Step format)
 
 Return ONLY valid JSON with these exact 8 keys.`;
       }

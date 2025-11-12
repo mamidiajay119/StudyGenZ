@@ -46,7 +46,13 @@ export function QuestionCard({
           {showAnswer && (
             <div className="mt-3 bg-muted/50 p-4 rounded-md border">
               <p className="text-sm font-medium mb-2 text-primary">Answer:</p>
-              <p className="text-sm leading-relaxed whitespace-pre-line">{answer}</p>
+              <div className="text-sm leading-relaxed space-y-2">
+                {answer.split('\n').map((paragraph, idx) => (
+                  paragraph.trim() && (
+                    <p key={idx}>{paragraph.trim()}</p>
+                  )
+                ))}
+              </div>
             </div>
           )}
         </div>

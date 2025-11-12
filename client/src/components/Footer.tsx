@@ -18,9 +18,6 @@ export function Footer() {
                 data-testid="img-footer-logo"
               />
             </div>
-            <p className="text-sm text-white/70 leading-relaxed">
-              Comprehensive study modules and practice questions for students in grades 7-10.
-            </p>
           </div>
 
           <div>
