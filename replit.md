@@ -4,11 +4,18 @@
 
 StudyGenZ is an AI-powered educational content generation platform that creates comprehensive study modules and practice questions for students in grades 7-10. The application supports multiple curricula (CBSE, ICSE, IGCSE, IB, US Common Core) and covers Science, Math, and Social Studies subjects. Users input their grade, subject, and topic to generate detailed learning materials including study content, key terms, practice questions, and MCQs.
 
-## Recent Changes (November 11, 2025)
+## Recent Changes (November 12, 2025)
 
-- **Logo Update**: Replaced StudyGen branding with StudyGenZ logos
-  - Theme-aware logo switching: Black logo for light mode, white logo for dark mode
-  - Implemented in Header (auto-switches with theme) and Footer (white logo on black background)
+- **Header Styling**: Updated header to always use black background
+  - Header background is now always black, regardless of light/dark mode
+  - Uses black StudyGenZ logo (`studygenz-logo-black.png`)
+  - White text and buttons for contrast against black background
+  - Component: `client/src/components/Header.tsx`
+- **Authentication Flow**: Fixed form submission for unauthenticated users
+  - Added authentication check before navigation to prevent "Not Found" errors
+  - Form data saved to localStorage when user needs to sign in
+  - Generation auto-resumes after successful authentication
+  - Proper data flow ensures correct grade/subject/topic display throughout
 - **Loading Experience**: Improved UX with instant navigation and animated loader
   - Users are immediately redirected to Results page upon form submission
   - Results page header displays topic metadata (grade, subject, curriculum, topic) while content generates

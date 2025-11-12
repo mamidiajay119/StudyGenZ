@@ -6,14 +6,11 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useTheme } from "next-themes";
-import logoLight from "@assets/studygenz-logo-white_1762880515991.png";
-import logoDark from "@assets/studygenz-logo-black_1762880515990.png";
+import logoBlack from "@assets/studygenz-logo-black_1762880515990.png";
 
 export function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { toast } = useToast();
-  const { theme } = useTheme();
 
   const handleLogout = async () => {
     try {
@@ -33,13 +30,13 @@ export function Header() {
   };
 
   return (
-    <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+    <header className="border-b border-white/10 bg-black sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" data-testid="link-home">
-            <div className="hover-elevate rounded-md px-3 py-2 -ml-3 cursor-pointer">
+            <div className="hover:opacity-80 transition-opacity rounded-md px-3 py-2 -ml-3 cursor-pointer">
               <img 
-                src={theme === 'dark' ? logoDark : logoLight}
+                src={logoBlack}
                 alt="StudyGenZ" 
                 className="h-8 w-auto"
                 data-testid="img-logo"
@@ -61,7 +58,7 @@ export function Header() {
                           {user.firstName?.[0] || user.email?.[0] || "U"}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="text-sm font-medium hidden sm:inline" data-testid="text-username">
+                      <span className="text-sm font-medium text-white hidden sm:inline" data-testid="text-username">
                         {user.firstName || user.email}
                       </span>
                     </div>
@@ -69,6 +66,7 @@ export function Header() {
                       variant="ghost"
                       size="sm"
                       onClick={handleLogout}
+                      className="text-white hover:bg-white/10"
                       data-testid="button-header-logout"
                     >
                       <LogOut className="h-4 w-4" />
@@ -81,15 +79,17 @@ export function Header() {
                       variant="ghost"
                       size="sm"
                       onClick={handleLogin}
+                      className="text-white hover:bg-white/10"
                       data-testid="button-signin"
                     >
                       <User className="h-4 w-4" />
                       Sign In
                     </Button>
                     <Button
-                      variant="default"
+                      variant="outline"
                       size="sm"
                       onClick={handleLogin}
+                      className="bg-white text-black border-white hover:bg-white/90 hover:text-black"
                       data-testid="button-register"
                     >
                       Register
