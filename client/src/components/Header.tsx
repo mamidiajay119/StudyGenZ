@@ -5,6 +5,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/lib/queryClient";
+import { supabase } from "@/lib/supabaseClient";
 import { useToast } from "@/hooks/use-toast";
 import logoBlack from "@assets/studygenz-logo-black_1762880515990.png";
 
@@ -14,6 +15,7 @@ export function Header() {
 
   const handleLogout = async () => {
     try {
+      await supabase.auth.signOut();
       await apiRequest("POST", "/api/auth/logout", {});
       window.location.href = "/";
     } catch (error) {
@@ -26,7 +28,11 @@ export function Header() {
   };
 
   const handleLogin = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/auth";
+  };
+
+  const handleRegister = () => {
+    window.location.href = "/auth?mode=register";
   };
 
   return (
@@ -45,58 +51,57 @@ export function Header() {
           </Link>
 
           <div className="flex items-center gap-3">
-            {!isLoading && (
-              <>
-                {isAuthenticated && user ? (
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8" data-testid="avatar-user">
-                        {user.profileImageUrl && (
-                          <AvatarImage src={user.profileImageUrl} alt={user.firstName || "User"} />
-                        )}
-                        <AvatarFallback>
-                          {user.firstName?.[0] || user.email?.[0] || "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm font-medium text-white hidden sm:inline" data-testid="text-username">
-                        {user.firstName || user.email}
-                      </span>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLogout}
-                      className="text-white hover:bg-white/10"
-                      data-testid="button-header-logout"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      <span className="hidden sm:inline">Logout</span>
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleLogin}
-                      className="text-white hover:bg-white/10"
-                      data-testid="button-signin"
-                    >
-                      <User className="h-4 w-4" />
-                      Sign In
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleLogin}
-                      className="bg-white text-black border-white hover:bg-white/90 hover:text-black"
-                      data-testid="button-register"
-                    >
-                      Register
-                    </Button>
-                  </div>
-                )}
-              </>
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <Avatar className="h-8 w-8" data-testid="avatar-user">
+                    {user.profileImageUrl && (
+                      <AvatarImage src={user.profileImageUrl} alt={user.firstName || "User"} />
+                    )}
+                    <AvatarFallback>
+                      {user.firstName?.[0] || user.email?.[0] || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="text-sm font-medium text-white hidden sm:inline" data-testid="text-username">
+                    {user.firstName || user.email}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="text-white hover:bg-white/10"
+                  data-testid="button-header-logout"
+                  disabled={isLoading}
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogin}
+                  className="text-white hover:bg-white/10"
+                  data-testid="button-signin"
+                  disabled={isLoading}
+                >
+                  <User className="h-4 w-4" />
+                  Sign In
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRegister}
+                  className="bg-white text-black border-white hover:bg-white/90 hover:text-black"
+                  data-testid="button-register"
+                  disabled={isLoading}
+                >
+                  Register
+                </Button>
+              </div>
             )}
             <ThemeSwitcher />
           </div>

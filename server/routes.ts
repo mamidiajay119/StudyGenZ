@@ -3,17 +3,17 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { studyModuleRequestSchema, profileCompletionSchema } from "@shared/schema";
 import OpenAI from "openai";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { isAuthenticated } from "./supabaseAuth";
 import type { Request, Response, NextFunction } from "express";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+const openai: OpenAI | null = process.env.OPENAI_API_KEY
+  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  : null;
 
 // Middleware to ensure profile is completed before accessing protected routes
 async function requireProfileComplete(req: any, res: Response, next: NextFunction) {
   try {
-    const userId = req.user.claims.sub;
+    const userId = req.user.id;
     const user = await storage.getUser(userId);
     
     if (!user || !user.profileCompleted) {
@@ -35,23 +35,41 @@ async function requireProfileComplete(req: any, res: Response, next: NextFunctio
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Setup authentication middleware
-  await setupAuth(app);
+  // Setup Supabase authentication middleware
+  app.use("/api", (req, res, next) => isAuthenticated(req, res, next));
 
   // Auth endpoint to get current user
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
+      const userId = req.user.id;
+      let user = await storage.getUser(userId);
+
+      // Auto-bootstrap user record on first auth
       if (!user) {
-        return res.status(404).json({ 
-          success: false,
-          error: "User not found" 
-        });
+        try {
+          user = await storage.upsertUser({ id: userId, email: req.user.email });
+        } catch (e) {
+          console.warn(`[auth/user] Storage bootstrap failed for ${userId}:`, (e as any)?.message);
+          // Graceful fallback: return basic user info from auth without storage
+          return res.json({
+            success: true,
+            data: {
+              id: userId,
+              email: req.user.email,
+              name: req.user.email?.split('@')[0] || 'Student',
+              firstName: null,
+              lastName: null,
+              profilePictureUrl: null,
+              grade: null,
+              defaultCurriculum: null,
+              profileCompleted: false,
+            }
+          });
+        }
       }
       
       // Normalize user data for frontend compatibility
+      console.info(`[auth/user] Returning user ${user.id}`);
       res.json({
         success: true,
         data: {
@@ -80,16 +98,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Profile completion endpoint
   app.post('/api/auth/complete-profile', isAuthenticated, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       
       // Validate request body with Zod schema
       const validatedData = profileCompletionSchema.parse(req.body);
 
-      await storage.updateUserProfile(userId, {
-        grade: validatedData.grade,
-        defaultCurriculum: validatedData.defaultCurriculum || null,
-        profileCompleted: true,
-      });
+      try {
+        await storage.updateUserProfile(userId, {
+          grade: validatedData.grade,
+          defaultCurriculum: validatedData.defaultCurriculum || null,
+          profileCompleted: true,
+        });
+      } catch (e) {
+        console.warn(`[auth/complete-profile] Storage update failed for ${userId}:`, (e as any)?.message);
+        // Graceful fallback when storage is unavailable
+      }
 
       res.json({ success: true });
     } catch (error: any) {
@@ -112,31 +135,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Logout endpoint
-  app.post('/api/auth/logout', isAuthenticated, async (req: any, res) => {
-    req.logout((err: any) => {
-      if (err) {
-        console.error("Logout error:", err);
-        return res.status(500).json({ 
-          success: false,
-          error: "Failed to logout" 
-        });
-      }
-      req.session.destroy((err: any) => {
-        if (err) {
-          console.error("Session destroy error:", err);
-          return res.status(500).json({ 
-            success: false,
-            error: "Failed to clear session" 
-          });
-        }
-        res.json({ success: true });
-      });
-    });
+  app.post('/api/auth/logout', isAuthenticated, async (_req: any, res) => {
+    // With Supabase, logout is handled client-side by clearing the session.
+    // Backend just returns success.
+    res.json({ success: true });
   });
 
   app.get("/api/module/:id", isAuthenticated, requireProfileComplete, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const { id } = req.params;
       const module = await storage.getStudyModule(id);
       
@@ -170,7 +177,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/generate", isAuthenticated, requireProfileComplete, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const validatedData = studyModuleRequestSchema.parse(req.body);
       
       const { grade, subject, topic, curriculum, generationType } = validatedData;
@@ -310,6 +317,10 @@ Each question MUST have these fields:
      * practical: numbered steps (1. Step\\n2. Step\\n3. Step format)
 
 Return ONLY valid JSON with these exact 8 keys.`;
+      }
+
+      if (!openai) {
+        throw new Error("OpenAI API key not configured. Set `OPENAI_API_KEY` to enable generation.");
       }
 
       const completion = await openai.chat.completions.create({

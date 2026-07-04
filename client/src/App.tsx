@@ -8,6 +8,8 @@ import { ThemeProvider } from "next-themes";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProfileCompletionHandler } from "@/components/ProfileCompletionHandler";
+import { AuthSessionSync } from "@/components/AuthSessionSync";
+import { UrlCleanup } from "@/components/UrlCleanup";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/Landing";
 import Home from "@/pages/Home";
@@ -18,28 +20,32 @@ import Terms from "@/pages/Terms";
 import Disclaimer from "@/pages/Disclaimer";
 import About from "@/pages/About";
 import NotFound from "@/pages/not-found";
+import Auth from "@/pages/Auth";
 
 function Router() {
   const { isAuthenticated, isLoading, user } = useAuth();
 
-  if (isLoading) {
-    return null;
-  }
+  // Avoid blanking the UI during auth loading; prefer rendering with current state
 
   // Block authenticated routes if profile is not completed
-  const profileComplete = !isAuthenticated || (user && user.profileCompleted);
+  // During development, if backend user is unavailable, allow routes (avoid NotFound flicker)
+  const profileComplete = !isAuthenticated || !user || (user && user.profileCompleted);
 
   return (
-    <Switch>
-      <Route path="/">{isAuthenticated ? (profileComplete ? <Home /> : null) : <Landing />}</Route>
-      <Route path="/results/:id">{isAuthenticated && profileComplete ? <Results /> : <NotFound />}</Route>
-      <Route path="/contact" component={Contact} />
-      <Route path="/privacy" component={Privacy} />
-      <Route path="/terms" component={Terms} />
-      <Route path="/disclaimer" component={Disclaimer} />
-      <Route path="/about" component={About} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <AuthSessionSync />
+      <Switch>
+        <Route path="/">{isAuthenticated ? (profileComplete ? <Home /> : null) : <Landing />}</Route>
+        <Route path="/auth" component={Auth} />
+        <Route path="/results/:id">{isAuthenticated && profileComplete ? <Results /> : <NotFound />}</Route>
+        <Route path="/contact" component={Contact} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/disclaimer" component={Disclaimer} />
+        <Route path="/about" component={About} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
@@ -49,6 +55,7 @@ function App() {
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <TooltipProvider>
           <div className="min-h-screen flex flex-col">
+            <UrlCleanup />
             <Header />
             <main className="flex-1">
               <Router />

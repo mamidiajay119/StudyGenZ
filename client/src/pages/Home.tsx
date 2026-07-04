@@ -21,7 +21,7 @@ export default function Home() {
         description: "Please sign in to generate your study module.",
       });
       // Redirect to login
-      window.location.href = "/api/login";
+      window.location.href = "/auth";
       return;
     }
 
